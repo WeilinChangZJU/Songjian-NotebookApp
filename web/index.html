@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>松笺</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="icons.js" defer></script>
+  <script src="text-tools.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside id="side" aria-label="笔记侧栏">
+    <div class="brand">
+      <img alt="" width="36" height="36" src="logo.png"><strong>松笺</strong>
+      <span class="spacer"></span>
+      <button data-do="hideSide" class="icon" title="收起侧栏  Ctrl+B" data-icon="panel"></button>
+    </div>
+    <button class="new" data-do="new"><i data-icon="plus"></i>新建笔记<kbd>Ctrl N</kbd></button>
+    <label class="search" for="search"><i data-icon="search"></i><input id="search" type="search" placeholder="搜索笔记" aria-label="搜索标题和正文" autocomplete="off"><kbd>Ctrl K</kbd></label>
+    <nav id="tabs" aria-label="笔记分类">
+      <button data-tab="all" class="chosen"><i data-icon="book"></i>全部</button>
+      <button data-tab="star"><i data-icon="star"></i>星标</button>
+      <button data-tab="trash"><i data-icon="trash"></i>回收站</button>
+    </nav>
+    <div id="collection"><div class="listhead"><span id="count">笔记</span><button id="sort" data-do="sort" title="切换排序"><span>最近编辑</span><i data-icon="sort"></i></button></div>
+      <section id="notes" aria-label="笔记列表"></section>
+    </div>
+    <div class="landscape"></div>
+  </aside>
+  <main>
+    <header id="tools" aria-label="工具栏">
+      <button id="expand" data-do="hideSide" data-icon="panel" class="icon" title="展开侧栏  Ctrl+B"></button>
+      <div class="row" id="writing">
+        <button class="icon" data-do="undo" title="撤销  Ctrl+Z" data-icon="undo"></button>
+        <button class="icon" data-do="redo" title="重做  Ctrl+Y" data-icon="redo"></button>
+        <b></b>
+        <button id="font" data-menu="fontMenu" title="正文字体"><span>微软雅黑</span><i data-icon="down"></i></button>
+        <button class="icon small" data-do="smaller" title="缩小字号  Ctrl+−" data-icon="minus"></button>
+        <button id="size" data-menu="sizeMenu" title="正文字号">18</button>
+        <button class="icon small" data-do="larger" title="放大字号  Ctrl++" data-icon="plus"></button>
+        <b></b>
+        <button class="icon" data-do="bullet" title="项目符号  Ctrl+Shift+8" data-icon="bullet"></button>
+        <button class="icon" data-do="number" title="编号列表  Ctrl+Shift+7" data-icon="number"></button>
+        <button class="icon" data-do="todo" title="待办 / 完成 / 取消  Ctrl+Shift+9" data-icon="todo"></button>
+        <button class="icon" id="insert" data-menu="insertMenu" title="插入日期或时间  Ctrl+;" data-icon="calendar"></button>
+      </div>
+      <div class="row" id="deletedTools" hidden>
+        <button data-do="restore" class="primary"><i data-icon="restore"></i>还原笔记</button>
+        <button data-do="purge" class="danger"><i data-icon="trash"></i>永久删除</button>
+      </div>
+      <span class="spacer"></span>
+      <button class="icon" data-do="find" title="查找和替换  Ctrl+F" data-icon="search"></button>
+      <button class="icon" data-do="focus" title="专注模式  F11" data-icon="focus"></button>
+      <button class="icon" id="appearance" data-menu="lookMenu" title="外观与排版" data-icon="sliders"></button>
+      <b></b>
+      <button class="icon" data-menu="moreMenu" title="更多操作" data-icon="more"></button>
+    </header>
+    <button class="exit" data-do="focus" title="退出专注模式  Esc"><i data-icon="shrink"></i>退出专注</button>
+    <section id="findBar" hidden aria-label="查找和替换">
+      <div class="row">
+        <button class="icon" data-do="replaceMode" title="显示或隐藏替换" data-icon="right"></button>
+        <input id="query" placeholder="查找当前笔记" aria-label="查找当前笔记">
+        <button id="case" title="区分大小写" data-do="case">Aa</button>
+        <span id="matches">0 / 0</span>
+        <button class="icon" data-do="prev" data-icon="up" title="上一个  Shift+Enter"></button>
+        <button class="icon" data-do="next" data-icon="down" title="下一个  Enter"></button>
+        <button class="icon" data-do="closeFind" data-icon="close" title="关闭查找  Esc"></button>
+      </div>
+      <div class="row" id="replaceRow" hidden>
+        <input id="replacement" placeholder="替换为" aria-label="替换为">
+        <button data-do="replace">替换</button>
+        <button data-do="replaceAll">全部替换</button>
+      </div>
+    </section>
+    <div id="warning" hidden role="alert"><span></span><div class="row"></div></div>
+    <div id="paper">
+      <div class="pageHead">
+        <div class="row heading">
+          <input id="title" placeholder="未命名笔记" autocomplete="off" maxlength="120" spellcheck="false" aria-label="笔记标题，用作文件名" readonly>
+          <button class="icon" data-do="star" id="star" title="添加星标  Ctrl+D" data-icon="star"></button>
+        </div>
+        <div class="meta">
+          <i data-icon="calendar"></i><span id="date"></span><span class="dot"></span>
+          <button id="save" data-do="save" title="立即保存  Ctrl+S"><i data-icon="check"></i><span>正在载入</span></button>
+        </div>
+      </div>
+      <div id="writingArea">
+        <div id="highlights" aria-hidden="true" hidden></div>
+        <textarea id="body" aria-label="笔记正文" placeholder="写下此刻的想法…" spellcheck="false" autocomplete="off" readonly></textarea>
+      </div>
+    </div>
+    <section id="empty" hidden>
+      <i data-icon="book"></i>
+      <h2></h2><p></p><button class="primary" data-do="back">查看全部笔记</button>
+    </section>
+    <footer>
+      <button id="path" data-do="show" title="在文件夹中显示"><i data-icon="folder"></i><span>桌面</span></button>
+      <span class="spacer"></span>
+      <span id="cursor"></span>
+      <b></b><button id="stats" data-menu="statsMenu">0 字</button>
+      <b></b><button id="encoding" data-menu="encodingMenu"><span>Unicode</span><i data-icon="down"></i></button>
+    </footer>
+  </main>
+  <div id="menus">
+    <div id="fontMenu" class="menu" hidden></div>
+    <div id="sizeMenu" class="menu" hidden></div>
+    <div id="insertMenu" class="menu" hidden></div>
+    <div id="statsMenu" class="menu" hidden></div>
+    <div id="encodingMenu" class="menu" hidden></div>
+    <div id="moreMenu" class="menu" hidden>
+      <button data-do="new"><i data-icon="plus"></i>新建笔记<kbd>Ctrl N</kbd></button>
+      <button data-do="save"><i data-icon="save"></i>立即保存<kbd>Ctrl S</kbd></button>
+      <button data-do="import"><i data-icon="import"></i>导入 TXT 副本<kbd>Ctrl O</kbd></button>
+      <button data-do="copy"><i data-icon="copy"></i>另存为副本</button>
+      <button data-do="show"><i data-icon="folder"></i>在文件夹中显示</button>
+      <hr>
+      <button data-do="theme"><i data-icon="moon"></i><span>深色模式</span></button>
+      <button data-do="help"><i data-icon="help"></i>使用指南<kbd>F1</kbd></button>
+      <hr>
+      <button class="danger" data-do="trash"><i data-icon="trash"></i>移到回收站</button>
+    </div>
+    <div id="lookMenu" class="menu" hidden>
+      <h3>纸张颜色</h3>
+      <div id="themes" class="row">
+        <button data-theme="white"><span></span>纯白</button>
+        <button data-theme="cream"><span></span>米白</button>
+        <button data-theme="green"><span></span>青瓷</button>
+        <button data-theme="dark"><span></span>深色</button>
+      </div>
+      <hr>
+      <div class="setting"><span>行距</span><div id="spacing"><button data-line="1.6">紧凑</button><button data-line="2">适中</button><button data-line="2.4">宽松</button></div></div>
+      <button class="setting" data-do="rules">信纸横线<span class="toggle"></span></button>
+      <button class="setting" data-do="wrap">自动换行<span class="toggle"></span></button>
+      <hr><button data-do="reset" class="reset">恢复默认排版</button>
+    </div>
+  </div>
+  <dialog id="modal">
+    <div class="row"><h2></h2><span class="spacer"></span><button class="icon" data-do="cancel" data-icon="close" title="关闭"></button></div>
+    <div id="description"></div>
+    <div class="row actions"><button data-do="cancel">取消</button><button id="ok" class="primary" data-do="ok">确定</button></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
